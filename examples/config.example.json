@@ -1,0 +1,41 @@
+{
+  "list_name": "My Task Inbox",
+  "timezone": "Europe/Paris",
+  "schedule": [[8, 30], [14, 0]],
+  "brief_before_hour": 12,
+
+  "notion": {
+    "data_source": "collection://00000000-0000-0000-0000-000000000000",
+    "brief_page": "00000000000000000000000000000000"
+  },
+
+  "areas": ["Work", "Personal"],
+  "topics": ["Admin & money", "Job search", "Health", "Friends & family"],
+
+  "sources": {
+    "gmail_connector": {
+      "label": "Work Gmail",
+      "query": "newer_than:2d -category:promotions -category:social -in:spam"
+    },
+    "imap": [
+      { "account": "someone.else@gmail.com", "label": "Side Gmail" }
+    ],
+    "beeper": [
+      { "account_id": "whatsapp.<your-id>", "label": "WhatsApp", "network": "whatsapp" }
+    ],
+    "linkedin": { "enabled": false },
+    "slack_connector": {
+      "label": "Slack",
+      "tools": [
+        "mcp__claude_ai_Slack__REPLACE_WITH_READ_TOOL_NAMES"
+      ]
+    }
+  },
+
+  "actions": {
+    "calendar_id": "you@company.com",
+    "gmail_drafts": true
+  },
+
+  "extra_allowed_tools": []
+}

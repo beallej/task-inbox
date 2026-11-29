@@ -1,0 +1,12 @@
+# Private per-computer config and data live OUTSIDE the repo
+# (~/.config/task-inbox and ~/.task-inbox). These lines are a safety net.
+config.json
+profile.md
+env
+*.local.*
+runs/
+logs/
+state/
+__pycache__/
+*.pyc
+.DS_Store
