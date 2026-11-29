@@ -34,7 +34,7 @@ BEEPER_READ = [
     "mcp__beeper__get_chat", "mcp__beeper__get_accounts",
 ]
 CALENDAR = ["mcp__claude_ai_Google_Calendar__create_event", "mcp__claude_ai_Google_Calendar__search_events",
-            "mcp__claude_ai_Google_Calendar__list_events"]
+            "mcp__claude_ai_Google_Calendar__list_events", "mcp__claude_ai_Google_Calendar__update_event"]
 
 
 def events_rule(cfg):
@@ -55,7 +55,8 @@ def events_rule(cfg):
         "itself already on the calendar (any response status). If it's there, do nothing to the calendar.\n"
         f'2. If it is NOT there: mcp__claude_ai_Google_Calendar__create_event on calendarId "{cal}" with NO attendees, '
         "no Meet link, no notifications: clear title (who/what), start/end in the user's timezone (1 hour if no end "
-        "is given), location or video link, and a description with the key details + the email link.\n"
+        "is given), location or video link, and a description with the key details + the email link, ending with "
+        "the line 'Added by task inbox'. Bookings (Wellpass, ClassPass, studios, doctors...) count as events.\n"
         "3. Do NOT create an open to-do for the event itself. Record it as ONE closed row so it is never added twice: "
         'Status "Done", Type "Event / meeting", Auto-closed "__YES__", the usual Source / Source ID / Link / Due, '
         'and "Action result" = "📅 Added to your calendar" (with the event link) or "📅 Already in your calendar".\n'
@@ -63,6 +64,11 @@ def events_rule(cfg):
         "create a normal open task for THAT action only, with the event time in Context.\n"
         "5. Dates or times unclear, or the event is already past: no calendar change; create a 'Not sure' task only "
         "if something still needs doing.\n"
+        "6. Cancellations ('Cancellation Confirmed', 'was cancelled', 'annulé'...): if the matching event is on the "
+        "calendar AND its description contains 'Added by task inbox', rename it with "
+        "mcp__claude_ai_Google_Calendar__update_event so the title starts with '❌ CANCELLED – ' (never delete, never "
+        "touch events the scan did not create). Otherwise just mention it in the brief. Update the closed row's "
+        "Action result accordingly.\n"
         "Other sources (chats, Slack, LinkedIn) keep the normal rule: events become tasks.\n"
     )
 
