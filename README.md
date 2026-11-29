@@ -35,7 +35,8 @@ cp examples/profile.example.md  ~/.config/task-inbox/profile.md
 echo "export PATH=\"$(dirname "$(which claude)"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin\"" > ~/.config/task-inbox/env
 ```
 
-1. **Notion:** follow [docs/notion-setup.md](docs/notion-setup.md), put the IDs in `config.json`.
+1. **Notion: automatic.** Leave the placeholder IDs in `config.json`. `bin/install.sh` (or the first run) calls `bin/setup.sh`, which creates the database (all columns + 5 views + icon from `list_icon`) and the "Morning brief" page, then writes their IDs into `config.json`. Manual fallback: [docs/notion-setup.md](docs/notion-setup.md).
+   **Voice: Gina Linetti by default.** `install.sh` copies `examples/profile.example.md` (Gina voice) to `~/.config/task-inbox/profile.md` if you don't have one; edit that file to change the voice.
 2. **Sources** in `config.json` (delete the ones you don't use, set unused ones to `null`):
    - `gmail_connector`: the Gmail account connected to Claude (claude.ai → Connectors → Gmail).
    - `slack_connector`: connect Slack in claude.ai, then ask Claude Code *"list the Slack MCP tools that only read"* and paste those exact names into `tools`.

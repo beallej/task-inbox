@@ -42,11 +42,71 @@ def load_config():
 
 
 def load_profile():
-    path = os.path.join(CONFIG_DIR, "profile.md")
-    if os.path.exists(path):
-        with open(path) as f:
-            return f.read().strip()
-    return "(no profile: neutral, friendly, concise voice)"
+    """Private profile if present, else the repo default (Gina voice)."""
+    for path in (os.path.join(CONFIG_DIR, "profile.md"), os.path.join(REPO, "examples", "profile.example.md")):
+        if os.path.exists(path):
+            with open(path) as f:
+                return f.read().strip()
+    return "(no profile: friendly, concise voice)"
+
+
+COLORS = ["blue", "pink", "purple", "green", "orange", "brown", "yellow", "red", "gray"]
+
+
+def opts(values):
+    clean = [str(v).replace("'", "’").replace(",", " ") for v in values]
+    return ", ".join(f"'{v}':{COLORS[i % len(COLORS)]}" for i, v in enumerate(clean))
+
+
+def schema_ddl(cfg):
+    return (
+        'CREATE TABLE ("Task" TITLE, '
+        "\"Status\" STATUS('Not sure':yellow:to_do, 'To do':gray:to_do, 'Doing':blue:in_progress, "
+        "'Waiting on someone':purple:in_progress, 'Done':green:complete, 'Not a task':gray:complete), "
+        '"Due" DATE, '
+        "\"Priority\" SELECT('🔥 Urgent':red, 'High':orange, 'Normal':blue, 'Low':gray), "
+        "\"Type\" SELECT('Reply needed':orange, 'Action':purple, 'Waiting on someone':gray, 'Event / meeting':blue), "
+        f'"Area" SELECT({opts(cfg.get("areas", ["Work", "Personal"]))}), '
+        f'"Topic" MULTI_SELECT({opts(cfg.get("topics", ["Admin & money", "Health"]))}), '
+        f'"Source" SELECT({opts(source_labels(cfg))}), '
+        '"From" RICH_TEXT, "Link" URL, "Context" RICH_TEXT, '
+        "\"Source ID\" RICH_TEXT COMMENT 'Used by the scan to avoid duplicates', "
+        '"Auto-closed" CHECKBOX, "Added" CREATED_TIME, '
+        "\"Action\" RICH_TEXT COMMENT 'You write: what the next run should do (add to calendar, draft a reply, mark done...)', "
+        "\"Action result\" RICH_TEXT COMMENT 'The scan writes what it did, or Needs you', "
+        "\"Learning\" RICH_TEXT COMMENT 'You write: a rule for all future runs (e.g. no task for X)')"
+    )
+
+
+def needs_setup(cfg):
+    n = cfg.get("notion") or {}
+    ds, page = str(n.get("data_source", "")), str(n.get("brief_page", ""))
+    return (not ds or not page or "00000000" in ds or "00000000" in page)
+
+
+SETUP_TOOLS = [
+    "mcp__claude_ai_Notion__notion-create-database", "mcp__claude_ai_Notion__notion-create-view",
+    "mcp__claude_ai_Notion__notion-update-view", "mcp__claude_ai_Notion__notion-create-pages",
+    "mcp__claude_ai_Notion__notion-update-page", "mcp__claude_ai_Notion__notion-fetch",
+]
+
+
+def save_ids(line):
+    """Parse 'TASK_INBOX_IDS {...}' from setup output and store the IDs in config.json."""
+    path = os.path.join(CONFIG_DIR, "config.json")
+    data = json.loads(line.split("TASK_INBOX_IDS", 1)[1].strip())
+    if not data.get("data_source", "").startswith("collection://") or not data.get("brief_page"):
+        sys.exit(f"setup did not return usable IDs: {data}")
+    with open(path) as f:
+        cfg = json.load(f)
+    cfg.setdefault("notion", {})
+    cfg["notion"].update({"data_source": data["data_source"], "brief_page": data["brief_page"],
+                          "database_url": data.get("database_url", "")})
+    with open(path + ".tmp", "w") as f:
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+    os.chmod(path, 0o600)
+    print(f"Saved Notion IDs to {path}: {data.get('database_url') or data['data_source']}")
 
 
 def imap_file(account):
@@ -172,6 +232,19 @@ def main():
         sys.stdout.write(text)
     elif args.cmd == "tools":
         print("\n".join(tools(cfg)))
+    elif args.cmd == "setup-prompt":
+        with open(os.path.join(REPO, "templates", "setup-notion.md")) as f:
+            text = f.read()
+        text = (text.replace("{{LIST_NAME}}", cfg.get("list_name", "My Task Inbox"))
+                    .replace("{{LIST_ICON}}", cfg.get("list_icon", "💅"))
+                    .replace("{{SCHEMA}}", "   " + schema_ddl(cfg)))
+        sys.stdout.write(text)
+    elif args.cmd == "setup-tools":
+        print("\n".join(SETUP_TOOLS))
+    elif args.cmd == "needs-setup":
+        print(1 if needs_setup(cfg) else 0)
+    elif args.cmd == "save-ids":
+        save_ids(sys.stdin.read().strip().splitlines()[-1])
     elif args.cmd == "imap":
         for a in cfg.get("sources", {}).get("imap", []):
             print(f'{a["account"]}\t{imap_file(a["account"])}')

@@ -16,6 +16,11 @@ LOCK="$DATA/state/lock"
 if ! mkdir "$LOCK" 2>/dev/null; then echo "another run is in progress, skipping"; exit 0; fi
 trap 'rmdir "$LOCK"' EXIT
 
+# first run on a new computer: create the Notion database automatically
+if [ "$(CFG needs-setup)" = "1" ]; then
+  zsh "$REPO/bin/setup.sh" || { echo "=== run FAILED: Notion setup failed"; exit 1; }
+fi
+
 SINCE=$(cat "$DATA/state/last_run" 2>/dev/null || date -u -v-1d '+%Y-%m-%dT%H:%M:%SZ')
 NOW=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 BRIEF=0; [ "$(date +%H)" -lt "$(CFG get brief_before_hour || echo 12)" ] && BRIEF=1

@@ -12,6 +12,8 @@ launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 if [ "${1:-}" = "--remove" ]; then rm -f "$PLIST"; echo "Schedule removed."; exit 0; fi
 
 [ -f "$HOME/.config/task-inbox/config.json" ] || { echo "Missing ~/.config/task-inbox/config.json (copy examples/config.example.json)"; exit 1; }
+[ -f "$HOME/.config/task-inbox/profile.md" ] || cp "$REPO/examples/profile.example.md" "$HOME/.config/task-inbox/profile.md"
+zsh "$REPO/bin/setup.sh"   # creates the Notion database + brief page if config.json has no IDs yet
 mkdir -p "$DATA/logs" "$HOME/Library/LaunchAgents"
 chmod 700 "$HOME/.config/task-inbox" "$DATA" 2>/dev/null || true
 
