@@ -68,8 +68,8 @@ def events_rule(cfg):
         "calendar AND its description contains 'Added by task inbox', DELETE it with "
         "mcp__claude_ai_Google_Calendar__delete_event (standing permission from the user, only for events this scan "
         "created). Never delete or change any other event (ones the user made, invitations, shared calendars): for "
-        "those, just mention the cancellation in the brief. Set the closed row's Action result to "
-        "'🗑️ Cancelled, removed from your calendar' (or 'Cancelled, not on calendar').\n"
+        "those, just mention the cancellation in the brief. Cancellations never go into the Notion database: do NOT "
+        "create a row and do NOT update any row for them (not even the closed record of the original booking).\n"
         "Other sources (chats, Slack, LinkedIn) keep the normal rule: events become tasks.\n"
     )
 
