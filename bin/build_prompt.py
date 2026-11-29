@@ -33,7 +33,38 @@ BEEPER_READ = [
     "mcp__beeper__search_messages", "mcp__beeper__list_messages", "mcp__beeper__search_chats",
     "mcp__beeper__get_chat", "mcp__beeper__get_accounts",
 ]
-CALENDAR = ["mcp__claude_ai_Google_Calendar__create_event", "mcp__claude_ai_Google_Calendar__search_events"]
+CALENDAR = ["mcp__claude_ai_Google_Calendar__create_event", "mcp__claude_ai_Google_Calendar__search_events",
+            "mcp__claude_ai_Google_Calendar__list_events"]
+
+
+def events_rule(cfg):
+    """Email events go straight to the calendar instead of the to-do list (config: events_to_calendar)."""
+    cal = cfg.get("actions", {}).get("calendar_id")
+    if not (cfg.get("events_to_calendar") and cal):
+        return ""
+    s = cfg.get("sources", {})
+    labels = ([s["gmail_connector"]["label"]] if s.get("gmail_connector") else []) + [a["label"] for a in s.get("imap", [])]
+    if not labels:
+        return ""
+    return (
+        "EVENTS FROM EMAIL GO TO THE CALENDAR, NOT THE LIST (sources: " + ", ".join(labels) + ")\n"
+        "When one of these emails contains an event with a known date and time (meeting, interview, appointment, "
+        "class, booking, invitation, party...), and it is still in the future:\n"
+        f'1. Check calendarId "{cal}" first: mcp__claude_ai_Google_Calendar__list_events for that day (and '
+        "search_events with 1-2 keywords). Same event = overlapping time and a similar title, or the invitation "
+        "itself already on the calendar (any response status). If it's there, do nothing to the calendar.\n"
+        f'2. If it is NOT there: mcp__claude_ai_Google_Calendar__create_event on calendarId "{cal}" with NO attendees, '
+        "no Meet link, no notifications: clear title (who/what), start/end in the user's timezone (1 hour if no end "
+        "is given), location or video link, and a description with the key details + the email link.\n"
+        "3. Do NOT create an open to-do for the event itself. Record it as ONE closed row so it is never added twice: "
+        'Status "Done", Type "Event / meeting", Auto-closed "__YES__", the usual Source / Source ID / Link / Due, '
+        'and "Action result" = "📅 Added to your calendar" (with the event link) or "📅 Already in your calendar".\n'
+        "4. If the email ALSO needs something from the user (RSVP, pay, fill a form, prepare, bring something), "
+        "create a normal open task for THAT action only, with the event time in Context.\n"
+        "5. Dates or times unclear, or the event is already past: no calendar change; create a 'Not sure' task only "
+        "if something still needs doing.\n"
+        "Other sources (chats, Slack, LinkedIn) keep the normal rule: events become tasks.\n"
+    )
 
 
 def load_config():
@@ -225,6 +256,7 @@ def main():
             "PROFILE": load_profile(),
             "ALLOWED_ACTIONS": allowed_actions_text(cfg),
             "SOURCES": sources_text(cfg, args.run_dir),
+            "EVENTS_RULE": events_rule(cfg),
             "RUN_DIR": args.run_dir, "SINCE": args.since, "NOW": args.now, "BRIEF": args.brief,
         }
         for k, v in values.items():

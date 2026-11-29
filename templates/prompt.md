@@ -26,6 +26,7 @@ Query every row (any status) where "Learning" is not empty. Each is a classifica
 
 STEP 3: SCAN SOURCES (only messages newer than {{SINCE}}; use a 1-hour overlap)
 {{SOURCES}}
+{{EVENTS_RULE}}
 If a source fails or looks stale (newest activity weeks old), skip it and report it. Don't retry more than once.
 
 WHAT IS A TASK (unless a Learning or the profile says otherwise)
@@ -46,6 +47,7 @@ Replace the whole content of page {{BRIEF_PAGE}} (notion-update-page, command re
 - "### 📅 Next 3 days": max 5.
 - "### 🆕 New since yesterday": max 7.
 - "### 🤔 Quick yes/no": up to 5 "Not sure" rows.
+- "### 📅 Added to your calendar": events the scan put in the calendar since the last brief (title, day, time), if any.
 - "### 💅 Handled": actions done + rows auto-closed since the last brief.
 - "### 👉 Needs you": actions you couldn't do.
 - If any source failed: "### ⚠️ Couldn't read" + which one.
