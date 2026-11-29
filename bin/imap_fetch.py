@@ -9,6 +9,8 @@ Usage: imap_fetch.py <account> [days]  -> prints JSON (one thread per item)
 """
 import email
 import email.header
+import html
+import re
 import email.utils
 import imaplib
 import json
@@ -17,7 +19,7 @@ import sys
 from email.policy import default as default_policy
 
 HOST = "imap.gmail.com"
-BODY_CHARS = 1500
+BODY_CHARS = 4000
 
 
 def keychain_password(account):
@@ -51,9 +53,12 @@ def text_body(msg):
     except Exception:
         return ""
     if part.get_content_type() == "text/html":
-        import re
-        text = re.sub(r"<(style|script)[^>]*>.*?</\1>", " ", text, flags=re.S | re.I)
-        text = re.sub(r"<[^>]+>", " ", text)
+        text = re.sub(r"<(style|script|head)[^>]*>.*?</\1>", " ", text, flags=re.S | re.I)
+        text = re.sub(r"<br\s*/?>|</p>|</div>|</td>|</tr>", " \n ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)            # also stray tags inside text/plain parts
+    text = html.unescape(text)                      # &nbsp; &amp; ... -> real characters
+    text = re.sub(r"https?://\S+", "", text)       # long tracking links eat the budget
+    text = re.sub(r"[\u200b-\u200f\u00a0\u034f\u2007\u00ad\ufeff]+", " ", text)  # invisible preheader filler
     return " ".join(text.split())[:BODY_CHARS]
 
 
