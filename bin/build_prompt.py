@@ -51,8 +51,10 @@ def events_rule(cfg):
         "When one of these emails contains an event with a known date and time (meeting, interview, appointment, "
         "class, booking, invitation, party...), and it is still in the future:\n"
         f'1. Check calendarId "{cal}" first: mcp__claude_ai_Google_Calendar__list_events for that day (and '
-        "search_events with 1-2 keywords). Same event = overlapping time and a similar title, or the invitation "
-        "itself already on the calendar (any response status). If it's there, do nothing to the calendar.\n"
+        "search_events with 1-2 keywords). Same event = overlapping time AND the same activity/place/organiser "
+        "(e.g. same studio or class name), or the invitation itself already on the calendar (any response status). "
+        "Another event at the same time (a recurring block, a different class) does NOT count: add it anyway. "
+        "If it's there, do nothing to the calendar.\n"
         f'2. If it is NOT there: mcp__claude_ai_Google_Calendar__create_event on calendarId "{cal}" with NO attendees, '
         "no Meet link, no notifications: clear title (who/what), start/end in the user's timezone (1 hour if no end "
         "is given), location or video link, and a description with the key details + the email link, ending with "
