@@ -42,7 +42,7 @@ def load_config():
 
 
 def load_profile():
-    """Private profile if present, else the repo default (Gina voice)."""
+    """Private profile if present, else the repo default (Nathy Peluso-style voice)."""
     for path in (os.path.join(CONFIG_DIR, "profile.md"), os.path.join(REPO, "examples", "profile.example.md")):
         if os.path.exists(path):
             with open(path) as f:
