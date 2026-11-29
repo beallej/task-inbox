@@ -19,7 +19,7 @@ Query rows where "Action" is not empty. For each, do it if it is in the ALLOWED 
 ALLOWED (standing permission given by the user):
 {{ALLOWED_ACTIONS}}
 - Change the row itself: status, due date, priority, snooze to a date.
-NOT ALLOWED (always "Needs you"): RSVPs/accepting or declining invites, sending or replying to any message, anything with money (buy, pay, offers, refunds, cancellations), deleting anything, other calendars or accounts than the ones above, websites you can't reach.
+NOT ALLOWED (always "Needs you"): RSVPs/accepting or declining invites, sending or replying to any message, anything with money (buy, pay, offers, refunds, cancellations), deleting anything (only exception: rule 6 of the events section, for calendar events the scan itself created), other calendars or accounts than the ones above, websites you can't reach.
 
 STEP 2: LOAD LEARNINGS
 Query every row (any status) where "Learning" is not empty. Each is a classification rule from the user; apply all of them in steps 3–4, they override the defaults. When a Learning says something is not a task, set that row (and open rows it clearly covers) to "Not a task" with "Action result" = "🧠 Learned: ...", once.

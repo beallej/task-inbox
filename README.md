@@ -45,7 +45,7 @@ echo "export PATH=\"$(dirname "$(which claude)"):/opt/homebrew/bin:/usr/local/bi
    - `beeper`: Beeper Desktop + its MCP (`claude mcp add --scope user --transport http beeper http://127.0.0.1:23373/v0/mcp`); get account IDs from Beeper's `get_accounts`.
    - `linkedin`: `claude mcp add linkedin --scope user -- uvx mcp-server-linkedin==4.31.0`, then log in once: `uvx mcp-server-linkedin==4.31.0 --login`.
    - `actions.calendar_id`: the calendar the scan may add events to (no guests). `gmail_drafts`: allow reply drafts (never sent).
-   - `events_to_calendar`: `true` = events found in **email** (meetings, interviews, appointments, invitations…) go straight into `calendar_id` if they aren't there yet, instead of becoming to-dos. Only a real follow-up action (RSVP, pay, prepare) becomes a task. Chats/Slack/LinkedIn events stay tasks.
+   - `events_to_calendar`: `true` = events found in **email** (meetings, interviews, appointments, invitations…) go straight into `calendar_id` if they aren't there yet, instead of becoming to-dos. Only a real follow-up action (RSVP, pay, prepare) becomes a task. Chats/Slack/LinkedIn events stay tasks. If a cancellation email arrives, the event the scan created is deleted from the calendar (events you created yourself are never touched).
 3. **Block write tools** of any connector in `~/.claude/settings.json` → `permissions.deny` (e.g. Beeper `send_message`, LinkedIn `send_message`, Slack post/send tools). The run only gets the allow-list anyway; this is a second lock.
 4. **Profile:** edit `profile.md` (voice, who matters, special rules).
 5. **Test once by hand:** `zsh bin/run.sh; tail -40 ~/.task-inbox/logs/$(date +%Y-%m).log`

@@ -34,7 +34,7 @@ BEEPER_READ = [
     "mcp__beeper__get_chat", "mcp__beeper__get_accounts",
 ]
 CALENDAR = ["mcp__claude_ai_Google_Calendar__create_event", "mcp__claude_ai_Google_Calendar__search_events",
-            "mcp__claude_ai_Google_Calendar__list_events", "mcp__claude_ai_Google_Calendar__update_event"]
+            "mcp__claude_ai_Google_Calendar__list_events", "mcp__claude_ai_Google_Calendar__delete_event"]
 
 
 def events_rule(cfg):
@@ -65,10 +65,11 @@ def events_rule(cfg):
         "5. Dates or times unclear, or the event is already past: no calendar change; create a 'Not sure' task only "
         "if something still needs doing.\n"
         "6. Cancellations ('Cancellation Confirmed', 'was cancelled', 'annulé'...): if the matching event is on the "
-        "calendar AND its description contains 'Added by task inbox', rename it with "
-        "mcp__claude_ai_Google_Calendar__update_event so the title starts with '❌ CANCELLED – ' (never delete, never "
-        "touch events the scan did not create). Otherwise just mention it in the brief. Update the closed row's "
-        "Action result accordingly.\n"
+        "calendar AND its description contains 'Added by task inbox', DELETE it with "
+        "mcp__claude_ai_Google_Calendar__delete_event (standing permission from the user, only for events this scan "
+        "created). Never delete or change any other event (ones the user made, invitations, shared calendars): for "
+        "those, just mention the cancellation in the brief. Set the closed row's Action result to "
+        "'🗑️ Cancelled, removed from your calendar' (or 'Cancelled, not on calendar').\n"
         "Other sources (chats, Slack, LinkedIn) keep the normal rule: events become tasks.\n"
     )
 
