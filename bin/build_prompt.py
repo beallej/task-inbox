@@ -66,12 +66,16 @@ def events_rule(cfg):
         "create a normal open task for THAT action only, with the event time in Context.\n"
         "5. Dates or times unclear, or the event is already past: no calendar change; create a 'Not sure' task only "
         "if something still needs doing.\n"
-        "6. Cancellations ('Cancellation Confirmed', 'was cancelled', 'annulé'...): if the matching event is on the "
-        "calendar AND its description contains 'Added by task inbox', DELETE it with "
-        "mcp__claude_ai_Google_Calendar__delete_event (standing permission from the user, only for events this scan "
-        "created). Never delete or change any other event (ones the user made, invitations, shared calendars): for "
-        "those, just mention the cancellation in the brief. Cancellations never go into the Notion database: do NOT "
-        "create a row and do NOT update any row for them (not even the closed record of the original booking).\n"
+        "6. Cancellations of a class or booking ('Cancellation Confirmed', 'was cancelled', 'annulé'...): find the "
+        f'matching event on calendarId "{cal}" (list_events for that day + search_events with the class/studio name). '
+        "Match = overlapping time AND same class/studio/activity (same time alone is NOT a match). If found, DELETE it "
+        "with mcp__claude_ai_Google_Calendar__delete_event, notificationLevel NONE (standing permission from the "
+        "user, whether the scan or the user created it). For a recurring event, delete ONLY that one occurrence "
+        "(its instance id), never the series. Do NOT delete events that have other guests or come from someone "
+        "else's invitation, or events on other calendars: just mention the cancellation in the brief. Not sure it is "
+        "the same event? Don't delete, mention it in the brief. Every deletion is listed in the brief "
+        "('🗑️ Removed from your calendar: <title>, <date time>'). Cancellations never go into the Notion database: "
+        "do NOT create a row and do NOT update any row for them (not even the closed record of the original booking).\n"
         "Other sources (chats, Slack, LinkedIn) keep the normal rule: events become tasks.\n"
     )
 
