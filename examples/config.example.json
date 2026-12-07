@@ -12,10 +12,8 @@
       0
     ]
   ],
-  "brief_before_hour": 12,
   "notion": {
-    "data_source": "collection://00000000-0000-0000-0000-000000000000",
-    "brief_page": "00000000000000000000000000000000"
+    "data_source": "collection://00000000-0000-0000-0000-000000000000"
   },
   "areas": [
     "Work",

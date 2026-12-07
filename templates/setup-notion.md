@@ -13,7 +13,6 @@ Set up the Notion side of a "task inbox". Run unattended: do not ask questions. 
    - board "Board": ICON "🗂️"; GROUP BY "Status" BY OPTION HIDE EMPTY; FILTER "Status" != "Not a task"; SORT BY "Due" ASC; CARD LAYOUT compact; SHOW "Task", "Due", "Priority", "Area", "Source"
    - calendar "Calendar": ICON "📅"; CALENDAR BY "Due"; FILTER "Status" IN ("To do", "Doing", "Waiting on someone")
    Then fetch the database and rename its original default view to "Everything" (mcp__claude_ai_Notion__notion-update-view, configure: ICON "🗃️"; SORT BY "Added" DESC; HIDE "Source ID", "Auto-closed").
-4. Create the brief page with mcp__claude_ai_Notion__notion-create-pages, creation_mode "draft": title "Morning brief", icon "☀️", content: "_Rewritten automatically every morning by the task inbox scan._"
-5. As the VERY LAST line of your output, print exactly (one line, valid JSON after the marker):
-TASK_INBOX_IDS {"data_source": "<the collection://… url>", "brief_page": "<brief page id>", "database_url": "<database url>"}
+4. As the VERY LAST line of your output, print exactly (one line, valid JSON after the marker):
+TASK_INBOX_IDS {"data_source": "<the collection://… url>", "database_url": "<database url>"}
 If something failed, still print what you have and use "" for missing values.

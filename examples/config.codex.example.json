@@ -1,0 +1,53 @@
+{
+  "agent": "codex",
+  "scheduler": "orca",
+  "list_name": "My Task Inbox",
+  "list_icon": "📥",
+  "timezone": "Europe/Paris",
+  "schedule": [
+    [
+      8,
+      30
+    ],
+    [
+      14,
+      0
+    ]
+  ],
+  "notion": {
+    "data_source": "collection://00000000-0000-0000-0000-000000000000"
+  },
+  "areas": [
+    "Work",
+    "Personal"
+  ],
+  "topics": [
+    "Admin & money",
+    "Health",
+    "Friends & family"
+  ],
+  "sources": {
+    "imap": [
+      {
+        "account": "your.address@gmail.com",
+        "label": "Gmail"
+      }
+    ],
+    "whatsapp_local": {
+      "label": "WhatsApp",
+      "my_names": [
+        "Your first name"
+      ]
+    },
+    "beeper": [],
+    "linkedin": {
+      "enabled": false
+    }
+  },
+  "actions": {
+    "calendar_id": "",
+    "gmail_drafts": false
+  },
+  "events_to_calendar": false,
+  "extra_allowed_tools": []
+}

@@ -1,8 +1,8 @@
 # Notion setup
 
-The scan writes to one Notion database and one "brief" page. On a new computer/workspace, open Claude Code and say:
+The scan writes to one Notion database. On a new computer/workspace, open Claude Code and say:
 
-> Create a private Notion database for my task inbox using `docs/notion-setup.md` from this repo, plus a private page called "Morning brief". Then put both IDs in `~/.config/task-inbox/config.json`.
+> Create a private Notion database for my task inbox using `docs/notion-setup.md` from this repo. Then put its data source ID in `~/.config/task-inbox/config.json`.
 
 ## Database properties (exact names)
 
@@ -34,6 +34,5 @@ The scan writes to one Notion database and one "brief" page. On a new computer/w
 - 🗂️ **Board** — grouped by Status
 - 📅 **Calendar** — by Due
 
-Then copy the IDs into config.json:
+Then copy the ID into config.json:
 - `notion.data_source` = the `collection://…` URL of the database
-- `notion.brief_page` = the brief page ID

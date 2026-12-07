@@ -13,7 +13,22 @@ if [ "${1:-}" = "--remove" ]; then rm -f "$PLIST"; echo "Schedule removed."; exi
 
 [ -f "$HOME/.config/task-inbox/config.json" ] || { echo "Missing ~/.config/task-inbox/config.json (copy examples/config.example.json)"; exit 1; }
 [ -f "$HOME/.config/task-inbox/profile.md" ] || cp "$REPO/examples/profile.example.md" "$HOME/.config/task-inbox/profile.md"
-zsh "$REPO/bin/setup.sh"   # creates the Notion database + brief page if config.json has no IDs yet
+# the schedule runs without your Terminal settings: remember where claude/codex/python live
+if [ ! -f "$HOME/.config/task-inbox/env" ]; then
+  AI="$(python3 -I "$REPO/bin/build_prompt.py" agent)"
+  AIDIR="$(dirname "$(command -v "$AI" 2>/dev/null || echo /usr/local/bin/x)")"
+  echo "export PATH=\"$AIDIR:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin\"" > "$HOME/.config/task-inbox/env"
+fi
+zsh "$REPO/bin/setup.sh"   # creates the Notion database if config.json has no IDs yet
+if [ "$(python3 -I "$REPO/bin/build_prompt.py" scheduler)" = "orca" ]; then
+  rm -f "$PLIST"
+  echo "✅ Ready. Scheduling is done by your Orca bot, not by macOS."
+  echo "   In your bot's chat in Orca, say:"
+  echo "   \"Every day at $(python3 -I "$REPO/bin/build_prompt.py" schedule | awk '{printf "%s%02d:%02d", (NR>1?" and ":""), $1, $2}'), run: zsh $REPO/bin/run.sh"
+  echo "    Wait until it finishes, then tell me in 3 short lines what the last part of"
+  echo "    ~/.task-inbox/logs/<this month>.log says (new tasks, closed tasks, errors).\""
+  exit 0
+fi
 mkdir -p "$DATA/logs" "$HOME/Library/LaunchAgents"
 chmod 700 "$HOME/.config/task-inbox" "$DATA" 2>/dev/null || true
 

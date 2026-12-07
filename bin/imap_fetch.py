@@ -26,7 +26,7 @@ def keychain_password(account):
     return subprocess.run(
         ["security", "find-generic-password", "-s", "task-inbox-imap", "-a", account, "-w"],
         check=True, capture_output=True, text=True,
-    ).stdout.strip()
+    ).stdout.strip().replace(" ", "")   # Google shows app passwords as "abcd efgh ijkl mnop"
 
 
 def all_mail_folder(imap):
